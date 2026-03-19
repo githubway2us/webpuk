@@ -1,0 +1,18 @@
+<h3>⚠️ ปัญหาหน้างาน</h3>
+<form method="post">
+ชื่อ <input name="name"><br>
+ประเภทปัญหา <input name="issue"><br>
+รายละเอียด <textarea name="detail"></textarea><br>
+<button type="submit">ส่ง</button>
+</form>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+async function init() {
+  await liff.init({ liffId: "YOUR_LIFF_ID" })
+  if (liff.isLoggedIn()) {
+    const p = await liff.getProfile()
+    document.getElementById("user_id").value = p.userId
+  }
+}
+init()
+</script>

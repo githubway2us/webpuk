@@ -1,0 +1,23 @@
+<h3>🚨 แจ้งอุบัติเหตุ</h3>
+<form method="post" enctype="multipart/form-data">
+ชื่อ <input name="name"><br>
+ทะเบียนรถ <input name="car"><br>
+สถานที่ <input name="location"><br>
+รายละเอียด <textarea name="detail"></textarea><br>
+แนบรูป <input type="file" name="images" multiple><br>
+<button type="submit">ส่ง</button>
+</form>
+<input type="hidden" name="line_user_id" id="line_user_id">
+
+<script>
+async function initLIFF() {
+  await liff.init({ liffId: "{{ liff_id }}" })
+  if (!liff.isLoggedIn()) {
+    liff.login()
+  }
+  const profile = await liff.getProfile()
+  document.getElementById("line_user_id").value = profile.userId
+}
+initLIFF()
+</script>
+

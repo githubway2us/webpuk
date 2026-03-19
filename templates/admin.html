@@ -1,0 +1,23 @@
+<h2>📋 รายงานทั้งหมด</h2>
+<table border="1" width="100%">
+<tr>
+  <th>เวลา</th>
+  <th>ประเภท</th>
+  <th>คนขับ</th>
+  <th>รายละเอียด</th>
+  <th>รูป</th>
+</tr>
+{% for r in reports %}
+<tr>
+  <td>{{ r.created_at }}</td>
+  <td>{{ r.report_type }}</td>
+  <td>{{ r.line_user_id }}</td>
+  <td>{{ r.detail }}</td>
+  <td>
+    {% if r.image_path %}
+      <a href="/static/{{ r.image_path }}" target="_blank">ดูรูป</a>
+    {% endif %}
+  </td>
+</tr>
+{% endfor %}
+</table>

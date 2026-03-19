@@ -1,0 +1,46 @@
+<!-- templates/view_post.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card bg-gray-800 border border-pink-500">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h6 class="card-subtitle mb-2 text-muted">@{{ post.author.username }}</h6>
+                    <small class="text-muted">{{ post.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+                <p class="card-text fs-5">{{ post.content }}</p>
+                
+                {% if post.image_filename %}
+                <img src="{{ url_for('uploaded_file', filename=post.image_filename) }}" 
+                     class="img-fluid rounded mt-3 border border-pink-500"
+                     style="max-height: 400px; object-fit: cover;">
+                {% endif %}
+                
+                <div class="mt-3">
+                    <a href="{{ url_for('like', post_id=post.id) }}" class="btn btn-sm btn-outline-pink">
+                        ❤️ Like ({{ post.likes }})
+                    </a>
+
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.id == post.author.id or current_user.level == 9 %}
+                            <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบโพสต์นี้?')">
+                                    🗑️ Delete
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        {% if current_user.level == 9 and not post.approved %}
+                            <a href="{{ url_for('approve_post', post_id=post.id) }}" class="btn btn-sm btn-outline-success" onclick="return confirm('อนุมัติโพสต์นี้หรือไม่?')">
+                                ✅ Approve
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

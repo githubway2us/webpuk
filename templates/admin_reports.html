@@ -1,0 +1,12 @@
+<h2>📊 รายงานทั้งหมด</h2>
+<table border="1" width="100%">
+<tr><th>เวลา</th><th>ประเภท</th><th>User</th><th>รายละเอียด</th></tr>
+{% for r in reports %}
+<tr>
+<td>{{ r.created_at }}</td>
+<td>{{ r.type }}</td>
+<td>{{ r.user_id }}</td>
+<td>{{ r.detail }}</td>
+</tr>
+{% endfor %}
+</table>

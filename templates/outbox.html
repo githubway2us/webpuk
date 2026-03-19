@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8">
+    <div class="flex items-center gap-4 mb-8">
+        <div class="h-12 w-12 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-700 flex items-center justify-center shadow-[0_0_20px_rgba(255,107,157,0.4)]">
+            <i class="fas fa-paper-plane text-white text-xl"></i>
+        </div>
+        <div>
+            <h2 class="neon-text text-3xl font-bold uppercase tracking-tighter font-['Orbitron']">Outbox</h2>
+            <p class="text-gray-400 text-xs uppercase tracking-[0.2em]">Transmission Logs</p>
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        {% for msg in messages %}
+        <div class="glass-card p-6 border border-white/5 hover:border-pink-500/40 transition-all duration-300 group hover:shadow-[0_0_30px_rgba(255,107,157,0.1)] relative overflow-hidden">
+            <div class="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-pink-500 to-transparent opacity-50"></div>
+            
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-pink-500/50 transition-colors">
+                        <i class="fas fa-user-astronaut text-pink-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-pink-500 font-bold uppercase tracking-widest block">Recipient</span>
+                        <h6 class="text-gray-100 font-semibold tracking-wide">@{{ msg.recipient.username }}</h6>
+                    </div>
+                </div>
+                
+                <div class="text-right">
+                    <span class="text-[10px] text-gray-500 font-mono block mb-1">Timestamp</span>
+                    <small class="text-pink-300/70 font-mono bg-pink-500/10 px-3 py-1 rounded-full border border-pink-500/20">
+                        <i class="far fa-clock mr-1"></i> {{ msg.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                    </small>
+                </div>
+            </div>
+
+            <div class="mt-6 p-4 bg-black/20 rounded-xl border border-white/5 text-gray-300 leading-relaxed italic">
+                <i class="fas fa-quote-left text-pink-500/30 text-2xl absolute -mt-2 -ml-2"></i>
+                <p class="relative z-10 pl-4">{{ msg.content }}</p>
+            </div>
+            
+            <div class="mt-4 flex justify-end">
+                <span class="text-[9px] px-2 py-0.5 rounded border border-green-500/30 text-green-400 uppercase tracking-tighter bg-green-500/5">
+                    <i class="fas fa-check-double mr-1"></i> Transmitted
+                </span>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="glass-card p-20 text-center border-dashed border-white/10">
+            <div class="inline-flex h-20 w-20 items-center justify-center rounded-full bg-white/5 mb-6">
+                <i class="fas fa-comment-slash text-gray-600 text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-400 font-['Orbitron'] uppercase tracking-widest">No Sent Signals</h3>
+            <p class="text-gray-500 text-sm mt-2">ยังไม่มีประวัติการส่งข้อความในระบบ</p>
+            <div class="mt-8">
+                <a href="{{ url_for('index') }}" class="modern-btn px-8 py-3 text-sm">
+                    <i class="fas fa-plus mr-2"></i> Create New Post
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* เพิ่ม Animation เล็กน้อยให้การ์ดค่อยๆ เด้งขึ้นมา */
+    .glass-card {
+        animation: slideIn 0.5s ease-out forwards;
+        opacity: 0;
+    }
+
+    @keyframes slideIn {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+</style>
+{% endblock %}

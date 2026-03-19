@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mx-auto max-w-5xl px-4 pb-12">
+  
+  <a href="https://s.shopee.co.th/7pk6JwYzgw" target="_blank" rel="noopener noreferrer"
+     class="group block relative overflow-hidden rounded-2xl mb-8 transition-all duration-500 hover:shadow-[0_0_20px_rgba(255,107,157,0.3)]">
+    <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent z-10"></div>
+    <img src="{{ url_for('static', filename='b01.jpg') }}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+    
+    <div class="relative z-20 p-6 md:p-10 flex flex-col justify-center min-h-[180px]">
+      <span class="text-yellow-400 text-xs font-bold uppercase tracking-[0.2em] mb-2">Editor's Choice</span>
+      <h3 class="text-2xl md:text-3xl font-black text-white mb-1">DEWALT DCF850</h3>
+      <p class="text-gray-300 text-sm md:text-base mb-4 font-light">Power & Precision in your hands.</p>
+      <div class="flex items-center gap-4">
+        <span class="text-3xl font-bold text-green-400">฿1,887</span>
+        <span class="modern-btn !py-2 !px-6 text-xs shadow-lg">SHOP NOW <i class="fas fa-shopping-cart ml-2"></i></span>
+      </div>
+    </div>
+  </a>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <div class="lg:col-span-5 space-y-6">
+      
+      <div class="glass-card overflow-hidden">
+        <div class="bg-gradient-to-r from-yellow-500/20 to-transparent p-4 border-b border-white/5 flex justify-between items-center">
+          <h5 class="font-bold text-yellow-500 flex items-center gap-2">
+            <i class="fas fa-chart-line"></i> Market Live
+          </h5>
+          <span class="animate-pulse flex h-2 w-2 rounded-full bg-green-500"></span>
+        </div>
+        
+        <div class="p-5 space-y-6">
+          <div class="flex justify-between items-end border-b border-white/5 pb-4">
+            <div>
+              <p class="text-xs text-gray-400 uppercase tracking-widest">Bitcoin (BTC)</p>
+              <h4 class="text-2xl font-bold text-white mt-1" id="btc-price">Loading...</h4>
+            </div>
+            <img src="{{ url_for('static', filename='img/coin.png') }}" class="h-10 opacity-80">
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex justify-between">
+              <span class="text-sm text-amber-200/70">PAXG / USD</span>
+              <span class="font-mono text-white" id="gold-price-usd">-</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-green-400 flex items-center gap-2">
+                บาททองคำ <i class="fas fa-info-circle text-[10px] opacity-50"></i>
+              </span>
+              <span class="text-xl font-bold text-white" id="gold-price-per-baht">-</span>
+            </div>
+          </div>
+        </div>
+      </div><div class="glass-card p-4 mt-6 flex items-center justify-between border-t-2 border-pink-500/50">
+  <div>
+    <p class="text-[10px] text-gray-400 uppercase tracking-widest">Total Visitors</p>
+    <h4 class="text-xl font-mono font-bold text-white">{{ visitor_count }}</h4>
+  </div>
+  <div class="h-10 w-10 bg-pink-500/10 rounded-full flex items-center justify-center text-pink-500">
+    <i class="fas fa-users"></i>
+  </div>
+</div>
+
+      <div class="glass-card p-5">
+        <label class="block text-xs font-bold text-pink-400 uppercase mb-3">Custom Watchlist</label>
+        <select id="coin-select" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 transition-all mb-4">
+          <option value="">เลือกเหรียญเพื่อติดตาม...</option>
+        </select>
+        <div class="flex justify-between items-center bg-black/20 p-4 rounded-xl border border-white/5">
+          <span class="text-sm text-gray-400">Current Price</span>
+          <span class="text-xl font-mono font-bold text-pink-300" id="selected-coin-price">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 space-y-8">
+      
+      {% if current_user.is_authenticated %}
+      <div class="glass-card p-6 border-l-4 border-l-pink-500">
+        <div class="flex gap-4">
+          <div class="hidden sm:block h-12 w-12 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center font-bold text-white shadow-lg">
+            {{ current_user.username[0] | upper }}
+          </div>
+          <form method="POST" action="{{ url_for('post') }}" enctype="multipart/form-data" class="flex-1 space-y-4">
+            {{ form.hidden_tag() }}
+            <div class="grid grid-cols-2 gap-3">
+              {{ form.title(class="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:border-pink-500 outline-none text-white", placeholder="หัวข้อ") }}
+              {{ form.category(class="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:border-pink-500 outline-none text-white") }}
+            </div>
+            {{ form.content(class="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white placeholder-gray-500 focus:ring-1 focus:ring-pink-500 outline-none", rows="4", placeholder="วันนี้เครื่องขุดเป็นยังไงบ้างพี่?") }}
+            
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex-1">
+                {{ form.image(class="block w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-pink-500/10 file:text-pink-400 hover:file:bg-pink-500/20 cursor-pointer") }}
+              </div>
+              {{ form.submit(class="modern-btn !px-8 !py-2.5") }}
+            </div>
+          </form>
+        </div>
+      </div>
+
+      
+      {% else %}
+      <div class="glass-card p-8 text-center border-dashed border-2 border-white/10">
+        <i class="fas fa-lock text-3xl text-pink-500/50 mb-4"></i>
+        <h4 class="text-white font-bold mb-2 text-xl">Join the PUK Community</h4>
+        <p class="text-gray-400 text-sm mb-6">เข้าสู่ระบบเพื่อโพสต์ความเคลื่อนไหว และพูดคุยกับเพื่อนๆ</p>
+        <div class="flex justify-center gap-4">
+          <a href="{{ url_for('login') }}" class="modern-btn !py-2">Login</a>
+          <a href="{{ url_for('register') }}" class="text-white hover:text-pink-400 transition text-sm flex items-center">Sign Up</a>
+        </div>
+      </div>
+      {% endif %}
+
+<div class="space-y-6">
+        <h4 class="text-xl font-black text-white flex items-center gap-3">
+          <span class="h-1 w-8 bg-pink-500 rounded-full"></span> Recent Activity
+        </h4>
+
+        {% for post in posts_pagination.items %}
+          {# ปรับเงื่อนไขให้แอดมิน (level 9) มองเห็นโพสต์ที่ยังไม่ approved ได้ด้วย #}
+          {% if post.approved or (current_user.is_authenticated and (post.author == current_user or current_user.level == 9)) %}
+          <div class="glass-card group transition-all duration-300 hover:bg-white/[0.06] {{ 'border-l-4 border-yellow-500/50' if not post.approved else '' }}">
+            <div class="p-6">
+              <div class="flex justify-between items-start mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center text-pink-400 font-bold border border-white/10">
+                    {{ post.author.username[0] | upper }}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                        <p class="text-sm font-bold text-white">@{{ post.author.username }}</p>
+                        {# แสดงป้ายรออนุมัติ #}
+                        {% if not post.approved %}
+                        <span class="text-[9px] bg-yellow-500/20 text-yellow-500 px-1.5 py-0.5 rounded border border-yellow-500/30 animate-pulse uppercase tracking-tighter">Pending</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-tighter">{{ post.timestamp.strftime('%d %b %Y • %H:%M') }}</p>
+                  </div>
+                </div>
+                {% if post.category %}
+                <span class="text-[10px] font-bold bg-pink-500/10 text-pink-400 px-2 py-1 rounded-md uppercase border border-pink-500/20">
+                  {{ post.category }}
+                </span>
+                {% endif %}
+              </div>
+
+              <div class="space-y-3">
+                {% if post.title %}
+                <h5 class="text-lg font-bold text-pink-100">{{ post.title }}</h5>
+                {% endif %}
+                <p class="text-gray-300 leading-relaxed text-sm post-content-area">{{ post.content }}</p>
+                
+                {% if post.image_filename %}
+                <div class="relative rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-2xl">
+                  <img src="{{ url_for('uploaded_file', filename=post.image_filename) }}" 
+                       class="w-full h-auto max-h-[400px] object-cover cursor-zoom-in"
+                       data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image-src="{{ url_for('uploaded_file', filename=post.image_filename) }}">
+                </div>
+                {% endif %}
+              </div>
+
+{% if current_user.is_authenticated %}
+              <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-6">
+                  {# ปุ่ม Like #}
+                  <a href="{{ url_for('like', post_id=post.id) }}" class="text-gray-400 hover:text-pink-500 transition-colors flex items-center gap-2 text-sm">
+                    <i class="fas fa-heart {{ 'text-pink-500' if post.likes > 0 else '' }}"></i> 
+                    <span>{{ post.likes }}</span>
+                  </a>
+
+                  {# ปุ่มตอบกลับ #}
+                  <a href="{{ url_for('send_message', recipient=post.author.username) }}" class="text-gray-400 hover:text-blue-400 transition-colors text-sm">
+                    <i class="fas fa-reply mr-1"></i> ตอบกลับ
+                  </a>
+
+                  {# ✅ ปุ่มแชร์ไปเฟส (รวมอยู่ในกลุ่มเดียวกันเพื่อให้เรียงสวยงาม) #}
+                  <a href="https://www.facebook.com/sharer/sharer.php?u={{ url_for('view_post', post_id=post.id, _external=True) }}" 
+                     target="_blank" 
+                     class="text-gray-400 hover:text-[#1877F2] transition-colors text-sm flex items-center gap-1">
+                    <i class="fab fa-facebook"></i> 
+                    <span class="hidden sm:inline">แชร์ไปเฟส</span>
+                  </a>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    {# ปุ่มอนุมัติโพสต์ (เฉพาะแอดมิน) #}
+                    {% if current_user.level == 9 and not post.approved %}
+                    <a href="{{ url_for('approve_post', post_id=post.id) }}" class="text-[10px] bg-green-600 hover:bg-green-500 text-white px-3 py-1.5 rounded-lg transition-all flex items-center gap-1">
+                        <i class="fas fa-check-circle"></i> อนุมัติ
+                    </a>
+                    {% endif %}
+
+                    {# ปุ่มลบโพสต์ #}
+                    {% if current_user.id == post.author.id or current_user.level == 9 %}
+                    <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" class="inline">
+                      <button type="submit" class="text-gray-500 hover:text-red-500 transition-colors p-2" onclick="return confirm('ยืนยันการลบโพสต์นี้?')">
+                        <i class="fas fa-trash-alt"></i>
+                      </button>
+                    </form>
+                    {% endif %}
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if posts_pagination.pages > 1 %}
+      <div class="flex justify-center items-center gap-2 mt-10">
+        {% if posts_pagination.has_prev %}
+          <a href="{{ url_for(request.endpoint, page=posts_pagination.prev_num) }}" class="p-3 bg-white/5 rounded-xl hover:bg-pink-500/20 transition text-white"><i class="fas fa-chevron-left"></i></a>
+        {% endif %}
+        
+        <span class="text-sm font-bold text-white px-4">Page {{ posts_pagination.page }} of {{ posts_pagination.pages }}</span>
+
+        {% if posts_pagination.has_next %}
+          <a href="{{ url_for(request.endpoint, page=posts_pagination.next_num) }}" class="p-3 bg-white/5 rounded-xl hover:bg-pink-500/20 transition text-white"><i class="fas fa-chevron-right"></i></a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+<script>
+  // เสริมสคริปต์โหลดรูปเข้า Modal
+  const imageModal = document.getElementById('imageModal');
+  if(imageModal) {
+    imageModal.addEventListener('show.bs.modal', event => {
+      const button = event.relatedTarget;
+      const src = button.getAttribute('data-bs-image-src');
+      document.getElementById('modalImage').src = src;
+    });
+  }
+
+document.querySelectorAll('.post-content-area').forEach(container => {
+    let content = container.innerHTML;
+
+    // 1. ถ้าบรรทัดไหนขึ้นต้นด้วย # ให้กลายเป็นหัวข้อสีชมพูเรืองแสง
+    content = content.replace(/^#\s?(.*)$/gm, '<span class="text-pink-400 font-bold text-base block mt-4 mb-2 drop-shadow-[0_0_5px_rgba(236,72,153,0.5)]"># $1</span>');
+
+    // 2. ถ้ามีข้อความในเครื่องหมาย [หัวข้อ] ให้จัดสีเหลืองทอง
+    content = content.replace(/\[(.*?)\]/g, '<span class="text-yellow-400 font-bold">[$1]</span>');
+
+    // 3. จัดการเรื่องการขึ้นบรรทัดใหม่ให้สวยงาม
+    container.innerHTML = content.replace(/\n/g, '<br>');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8 px-2">
+    <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div class="flex items-center gap-4">
+            <div class="h-12 w-12 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.4)]">
+                <i class="fas fa-inbox text-white text-xl"></i>
+            </div>
+            <div>
+                <h2 class="neon-text text-3xl font-bold uppercase tracking-tighter font-['Orbitron']">Inbox</h2>
+                <p class="text-gray-400 text-[10px] uppercase tracking-[0.2em]">Received Transmissions</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <span class="hidden md:block px-4 py-1 bg-white/5 border border-white/10 rounded-full text-[10px] font-bold text-gray-500 uppercase">
+                {{ messages|length }} Total
+            </span>
+            <a href="{{ url_for('send_message') }}" class="modern-btn !py-2.5 !px-6 !text-xs shadow-[0_0_15px_rgba(236,72,153,0.3)] group">
+                <i class="fas fa-plus group-hover:rotate-90 transition-transform"></i>
+                SEND MESSAGE
+            </a>
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        {% for msg in messages %}
+        <div class="glass-card p-5 border border-white/5 hover:border-pink-500/30 transition-all duration-300 relative group">
+            <div class="flex items-start gap-4">
+                <div class="shrink-0 h-12 w-12 rounded-full bg-gradient-to-tr from-gray-800 to-gray-700 border border-white/10 flex items-center justify-center text-pink-400 font-bold shadow-inner">
+                    {% if msg.sender %}
+                        {{ msg.sender.username[0] | upper }}
+                    {% else %}
+                        ?
+                    {% endif %}
+                </div>
+
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between mb-1">
+                        <h4 class="text-sm font-bold text-white tracking-wide">
+                            from @{{ msg.sender.username if msg.sender else 'Unknown' }}
+                        </h4>
+                        <span class="text-[10px] text-gray-500 font-mono">
+                            {{ msg.timestamp.strftime('%H:%M • %d/%m/%y') }}
+                        </span>
+                    </div>
+                    
+                    <div class="text-gray-300 text-sm leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-500">
+                        {{ msg.content }}
+                    </div>
+
+                    <div class="mt-4 flex gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <a href="{{ url_for('send_message', recipient=msg.sender.username) }}" 
+                           class="text-[10px] font-bold text-pink-400 hover:text-pink-300 flex items-center gap-1 uppercase">
+                            <i class="fas fa-reply"></i> Reply
+                        </a>
+                        
+                        <form action="{{ url_for('delete_message', message_id=msg.id) }}" method="POST" onsubmit="return confirm('ทำลายข้อความนี้ใช่ไหม?');" style="display:inline;">
+                            <button type="submit" class="text-[10px] font-bold text-gray-500 hover:text-red-400 flex items-center gap-1 uppercase transition-colors">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col items-center justify-center pt-2">
+                    <div class="h-2 w-2 rounded-full bg-pink-500 shadow-[0_0_10px_#ff6b9d]"></div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="glass-card p-16 text-center border-dashed border-white/10">
+            <i class="fas fa-ghost text-4xl text-gray-700 mb-4"></i>
+            <h3 class="text-lg font-bold text-gray-500 uppercase tracking-widest font-['Orbitron']">Silence...</h3>
+            <p class="text-gray-600 text-xs mt-1">ไม่มีข้อความใหม่เข้ามาในขณะนี้</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

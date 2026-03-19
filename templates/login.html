@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex justify-center items-center py-20">
+    <div class="glass-card w-full max-w-sm p-8 border border-pink-500/20">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-xs mb-4 animate-pulse">
+                <i class="fas fa-shield-alt mr-2"></i> {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="text-center mb-8">
+            <h2 class="neon-text text-3xl font-bold tracking-tighter uppercase font-['Orbitron']">System Login</h2>
+            <p class="text-gray-400 text-xs mt-2 uppercase tracking-widest">Authentication Required</p>
+        </div>
+
+        <form method="POST" novalidate class="space-y-6">
+            {{ form.hidden_tag() }}
+
+            <div>
+                <label class="block text-[10px] font-bold text-pink-400 uppercase tracking-[0.2em] mb-2">Identifier (Email)</label>
+                {{ form.email(class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition-all text-white", placeholder="name@example.com") }}
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-pink-400 uppercase tracking-[0.2em] mb-2">Secret Code</label>
+                {{ form.password(class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition-all text-white", placeholder="••••••••") }}
+            </div>
+
+            <button type="submit" class="modern-btn w-full justify-center py-4 tracking-widest">
+                AUTHORIZE LOGIN <i class="fas fa-fingerprint ml-2"></i>
+            </button>
+        </form>
+
+        <div class="mt-8 text-center">
+            <a href="{{ url_for('register') }}" class="text-xs text-gray-500 hover:text-pink-400 transition-all uppercase tracking-widest">
+                Request New Access? <span class="text-pink-500 font-bold">Register</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

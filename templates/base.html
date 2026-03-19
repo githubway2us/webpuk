@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🐦 FlaskBird — PUK Edition v.3.0.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  
+  <style>
+    /* === Background & Global === */
+html, body {
+  /* ป้องกันการขยายหน้าจอจากการ Double Tap หรือ Pinch Zoom ในบางกรณี */
+  touch-action: pan-x pan-y;
+  /* ป้องกันการเลือกข้อความ (Optional: ถ้าอยากให้ฟีลแอปจริงๆ) */
+  -webkit-user-select: none; 
+  user-select: none;
+}
+
+/* ยกเว้น input และ textarea ให้พิมพ์ได้ปกติ */
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+    
+    /* โค้ดส่วนที่เหลือคงเดิมตามธีม PUK v.3.0.0 ของมึง... */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(-45deg, #0f0f23, #1a1a2e, #16213e, #0e1116);
+      background-size: 600% 600%;
+      animation: gradientShift 25s ease infinite;
+      z-index: -2;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.08) 0%, transparent 60%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.08) 0%, transparent 60%),
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.06) 0%, transparent 60%);
+      z-index: -1;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .neon-text {
+      background: linear-gradient(90deg, #ff6b9d, #c44569, #ff6b9d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 15px rgba(255, 107, 157, 0.7);
+    }
+
+    .modern-btn {
+      background: linear-gradient(45deg, #ff6b9d, #c44569);
+      border: none;
+      border-radius: 9999px;
+      padding: 0.75rem 1.75rem;
+      font-weight: 600;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .modern-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 15px 30px rgba(255, 107, 157, 0.4);
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #2a2a4a 0%, #3a3a5a 50%, #2a2a4a 100%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s infinite;
+      border-radius: 0.5rem;
+    }
+    @keyframes skeleton-loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .animate-bounce-subtle {
+      animation: bounceSubtle 2s infinite;
+    }
+    @keyframes bounceSubtle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .menu-group {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 1rem;
+      margin-top: 1rem;
+    }
+    .menu-group:first-child { border-top: none; margin-top: 0; }
+    .menu-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #ff6b9d;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col">
+
+<div class="hidden md:flex fixed bottom-32 left-4 z-50 flex-col space-y-4">
+    <div class="text-[10px] text-pink-500 mb-2 font-black text-center uppercase tracking-[0.2em] drop-shadow-[0_0_8px_rgba(236,72,153,0.5)]">
+        PUK Ecosystem
+    </div>
+    
+    <a href="https://puchain.pukmupee.com/" target="_blank" class="modern-btn shadow-xl !bg-gradient-to-r from-pink-600 to-purple-600">
+        <i class="fas fa-cubes-stacked text-sm"></i>
+        <span class="text-xs uppercase font-bold tracking-tight">PUK Chain</span>
+    </a>
+
+    <a href="https://sentinel_radar.pukmupee.com/" target="_blank" class="modern-btn shadow-xl">
+        <i class="fas fa-satellite-dish animate-pulse"></i>
+        <span class="text-xs uppercase font-bold tracking-tight">Radar Hub v5.0</span>
+    </a>
+
+    <a href="https://apppuk.pukmupee.com/" target="_blank" class="modern-btn shadow-xl">
+        <i class="fas fa-wallet"></i>
+        <span class="text-xs uppercase font-bold tracking-tight">Wallet PUK</span>
+    </a>
+
+    <a href="https://jot.pukmupee.com/" target="_blank" class="modern-btn shadow-xl !from-gray-800 !to-gray-900 border border-pink-500/30">
+        <i class="fas fa-feather-pointed text-pink-400"></i>
+        <span class="text-xs uppercase font-bold tracking-tight text-gray-100">Jot @ PUK V9.5</span>
+    </a>
+</div>
+
+  <nav class="glass-card shadow-2xl z-50 sticky top-0 px-4 py-3 md:px-6 md:py-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="{{ url_for('static', filename='img/coin.png') }}" alt="PUK Logo" class="h-10 w-auto drop-shadow-lg">
+        <a href="{{ url_for('index') }}" class="neon-text font-bold text-xl md:text-2xl flex items-center gap-2 font-['Orbitron']">
+          🐦 PUKUMPEE
+        </a>
+      </div>
+      <button id="menu-toggle" class="md:hidden text-3xl focus:outline-none">☰</button>
+      <div id="menu" class="hidden md:flex items-center gap-6">
+        {% if current_user.is_authenticated %}
+          <div class="flex items-center gap-4">
+            <span class="px-5 py-2 bg-gradient-to-r from-pink-600 to-purple-600 rounded-full text-white font-semibold text-sm">
+              👋 {{ current_user.username }}
+            </span>
+            <div class="flex gap-4">
+              <a href="{{ url_for('inbox') }}" class="hover:text-pink-300 transition" title="Inbox"><i class="fas fa-envelope"></i></a>
+              <a href="{{ url_for('outbox') }}" class="hover:text-pink-300 transition" title="Outbox"><i class="fas fa-paper-plane"></i></a>
+              <a href="{{ url_for('logout') }}" class="hover:text-pink-300 transition text-sm font-bold">LOGOUT</a>
+            </div>
+          </div>
+        {% else %}
+          <div class="flex gap-3">
+            <a href="{{ url_for('login') }}" class="modern-btn px-6 py-2 text-sm">🔑 LOGIN</a>
+            <a href="{{ url_for('register') }}" class="modern-btn px-6 py-2 text-sm">🆕 REGISTER</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="hidden md:hidden glass-card fixed top-[4.5rem] left-0 w-full z-50 p-6 space-y-6 max-h-[85vh] overflow-y-auto">
+    {% if current_user.is_authenticated %}
+      <div class="text-center font-semibold text-lg pb-4 border-b border-pink-500/30">👋 สวัสดี {{ current_user.username }}</div>
+      <div class="menu-group">
+        <span class="menu-label">การสื่อสาร</span>
+        <a href="{{ url_for('inbox') }}" class="block py-3 hover:text-pink-300 flex items-center gap-2"><i class="fas fa-envelope"></i> Inbox</a>
+        <a href="{{ url_for('outbox') }}" class="block py-3 hover:text-pink-300 flex items-center gap-2"><i class="fas fa-paper-plane"></i> Outbox</a>
+      </div>
+      <div class="menu-group">
+        <span class="menu-label">บัญชี</span>
+        <a href="{{ url_for('logout') }}" class="block py-3 hover:text-pink-300 flex items-center gap-2"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</a>
+      </div>
+    {% else %}
+      <div class="menu-group">
+        <span class="menu-label">Member Area</span>
+        <a href="{{ url_for('login') }}" class="modern-btn w-full justify-center py-3 mb-3">🔑 เข้าสู่ระบบ</a>
+        <a href="{{ url_for('register') }}" class="modern-btn w-full justify-center py-3">🆕 สมัครสมาชิก</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 md:px-6 mt-6">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="glass-card mb-4 border-l-4 {{ 'border-pink-500 shadow-[0_0_15px_rgba(255,107,157,0.2)]' if category == 'danger' else 'border-green-500' }} p-4 flex justify-between items-center animate-bounce-subtle">
+            <div class="flex items-center gap-3">
+              <i class="fas {{ 'fa-shield-alt text-pink-500' if category == 'danger' else 'fa-check-circle text-green-500' }}"></i>
+              <span class="text-sm font-medium">{{ message }}</span>
+            </div>
+            <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-white transition p-2">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <main class="flex-grow max-w-6xl mx-auto w-full p-4 md:p-6 space-y-6 relative z-10">
+    <div class="glass-card p-4 md:p-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-2 text-sm"><span class="neon-text font-bold">⏰</span> <span id="clock" class="font-mono text-pink-200"></span></div>
+      <div class="flex items-center gap-2 text-sm"><span class="neon-text font-bold">🌡️</span> <span id="temperature" class="skeleton w-20 h-5"></span></div>
+    </div>
+
+    <div class="glass-card p-5 border border-pink-500/20">
+      <h2 class="neon-text font-bold text-lg mb-4 font-['Orbitron'] tracking-tighter uppercase text-sm">📰 Fed News (2026)</h2>
+      <ul id="fed-news" class="space-y-3 text-xs max-h-48 overflow-y-auto scrollbar-hide"></ul>
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="glass-card text-center py-8 text-gray-500 text-[10px] mt-12 tracking-[0.3em] uppercase">
+    🚀 Powered by FlaskBird | PUK Evolution | v3.0.0 | 2569
+  </footer>
+
+  <div class="fixed bottom-6 right-6 z-50">
+    <a href="{{ url_for('index') }}" class="modern-btn shadow-2xl !p-4"><i class="fas fa-home"></i></a>
+  </div>
+
+  <script>
+    function updateClock() {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString('th-TH', {hour12: false});
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    async function updateTemperature() {
+      try {
+        const res = await fetch('https://wttr.in/Bangkok?format=%t+%c');
+        const data = await res.text();
+        const el = document.getElementById('temperature');
+        el.textContent = data.trim();
+        el.classList.remove('skeleton');
+      } catch { document.getElementById('temperature').textContent = 'N/A'; }
+    }
+    updateTemperature();
+
+    function updateFedNews() {
+      const list = document.getElementById('fed-news');
+      const news = [
+        { title: "Fed finalizes annual stress test scenarios", date: "Feb 2026" },
+        { title: "Global Crypto Liquidity Index reaching new ATH", date: "Feb 2026" },
+        { title: "PUKUMPEE Network upgrade successful", date: "Mar 2026" }
+      ];
+      list.innerHTML = news.map(n => `<li class="border-b border-white/5 pb-2 hover:text-pink-400 transition cursor-default"><b>${n.date}:</b> ${n.title}</li>`).join('');
+    }
+    updateFedNews();
+
+    const menuBtn = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!mobileMenu.contains(e.target) && e.target !== menuBtn) mobileMenu.classList.add('hidden');
+    });
+
+    // 1. ป้องกันการซูมด้วยการ Double Tap
+document.addEventListener('touchstart', function (event) {
+  if (event.touches.length > 1) {
+    event.preventDefault(); // ป้องกันการใช้ 2 นิ้วถ่าง
+  }
+}, { passive: false });
+
+// 2. ป้องกันการซูมด้วยนิ้ว (Gesture)
+document.addEventListener('gesturestart', function (event) {
+  event.preventDefault();
+});
+
+// 3. ดักการกดปุ่ม Ctrl + หรือ Ctrl - บนคีย์บอร์ด (สำหรับสายจอมอนิเตอร์)
+document.addEventListener('keydown', function (event) {
+  if (event.ctrlKey && (event.key === '+' || event.key === '-' || event.key === '0')) {
+    event.preventDefault();
+  }
+});
+  </script>
+</body>
+</html>

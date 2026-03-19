@@ -1,0 +1,22 @@
+<link rel="stylesheet" href="/static/style.css">
+<form method="post">
+<input type="hidden" name="user_id" id="user_id">
+<h3>☎️ ขอให้โทรกลับ</h3>
+<input name="phone" placeholder="เบอร์โทร">
+<textarea name="note" placeholder="หมายเหตุ"></textarea>
+<button>ส่ง</button>
+</form>
+<input type="hidden" name="line_user_id" id="line_user_id">
+
+<script>
+async function initLIFF() {
+  await liff.init({ liffId: "{{ liff_id }}" })
+  if (!liff.isLoggedIn()) {
+    liff.login()
+  }
+  const profile = await liff.getProfile()
+  document.getElementById("line_user_id").value = profile.userId
+}
+initLIFF()
+</script>
+

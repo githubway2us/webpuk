@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex justify-center items-center py-10">
+    <div class="glass-card w-full max-w-md p-8 border border-pink-500/20 shadow-[0_0_50px_rgba(255,107,157,0.1)]">
+        <div class="text-center mb-8">
+            <h2 class="neon-text text-3xl font-bold tracking-tighter uppercase font-['Orbitron']">New Identity</h2>
+            <p class="text-gray-400 text-sm mt-2">เข้าร่วมเครือข่าย PUKUMPEE 2569</p>
+        </div>
+
+        <form method="POST" novalidate class="space-y-5">
+            {{ form.hidden_tag() }}
+
+            <div>
+                <label class="block text-xs font-semibold text-pink-400 uppercase tracking-widest mb-2 ml-1">Username</label>
+                {{ form.username(class="w-full bg-white/5 border " + ("border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.3)]" if form.username.errors else "border-white/10") + " rounded-xl px-4 py-3 focus:outline-none focus:border-pink-500 transition-all text-white placeholder-white/20", placeholder="ระบุตัวตนของคุณ") }}
+                {% for error in form.username.errors %}
+                    <p class="text-red-400 text-[10px] mt-1.5 ml-1 italic"><i class="fas fa-exclamation-circle mr-1"></i>{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-pink-400 uppercase tracking-widest mb-2 ml-1">Neural Mail</label>
+                {{ form.email(class="w-full bg-white/5 border " + ("border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.3)]" if form.email.errors else "border-white/10") + " rounded-xl px-4 py-3 focus:outline-none focus:border-pink-500 transition-all text-white placeholder-white/20", placeholder="name@example.com") }}
+                {% for error in form.email.errors %}
+                    <p class="text-red-400 text-[10px] mt-1.5 ml-1 italic"><i class="fas fa-exclamation-circle mr-1"></i>{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-pink-400 uppercase tracking-widest mb-2 ml-1">Access Key</label>
+                {{ form.password(class="w-full bg-white/5 border " + ("border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.3)]" if form.password.errors else "border-white/10") + " rounded-xl px-4 py-3 focus:outline-none focus:border-pink-500 transition-all text-white placeholder-white/20", placeholder="รหัสผ่านลับ") }}
+                {% for error in form.password.errors %}
+                    <p class="text-red-400 text-[10px] mt-1.5 ml-1 italic"><i class="fas fa-exclamation-circle mr-1"></i>{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-pink-400 uppercase tracking-widest mb-2 ml-1">Confirm Key</label>
+                {{ form.confirm_password(class="w-full bg-white/5 border " + ("border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.3)]" if form.confirm_password.errors else "border-white/10") + " rounded-xl px-4 py-3 focus:outline-none focus:border-pink-500 transition-all text-white placeholder-white/20", placeholder="ยืนยันรหัสผ่านอีกครั้ง") }}
+                {% for error in form.confirm_password.errors %}
+                    <p class="text-red-400 text-[10px] mt-1.5 ml-1 italic"><i class="fas fa-exclamation-circle mr-1"></i>{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="pt-4">
+                <button type="submit" class="modern-btn w-full justify-center py-4 text-lg shadow-lg">
+                    INITIALIZE REGISTER <i class="fas fa-rocket ml-2"></i>
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-8 text-center border-t border-white/5 pt-6">
+            <p class="text-gray-400 text-sm">เป็นสมาชิกอยู่แล้ว? 
+                <a href="{{ url_for('login') }}" class="text-pink-400 hover:text-pink-300 transition-colors font-bold ml-1">SIGN IN</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+<h3>📸 ส่งบิล</h3>
+<form method="post" enctype="multipart/form-data">
+ชื่อ <input name="name"><br>
+เลขงาน <input name="job_no"><br>
+แนบรูปบิล <input type="file" name="images" multiple><br>
+<button type="submit">ส่ง</button>
+</form>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+async function init() {
+  await liff.init({ liffId: "YOUR_LIFF_ID" })
+  if (liff.isLoggedIn()) {
+    const p = await liff.getProfile()
+    document.getElementById("user_id").value = p.userId
+  }
+}
+init()
+</script>

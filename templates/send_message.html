@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto max-w-2xl px-4 pb-12">
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="mb-6 animate-in fade-in slide-in-from-top-4 duration-500">
+            <div class="glass-card flex items-center justify-between p-4 border-l-4 
+                {% if category == 'success' %} border-green-500 bg-green-500/10 
+                {% elif category == 'danger' %} border-red-500 bg-red-500/10 
+                {% else %} border-yellow-500 bg-yellow-500/10 {% endif %}">
+              <div class="flex items-center gap-3">
+                {% if category == 'success' %}
+                  <i class="fas fa-check-circle text-green-400 text-lg"></i>
+                {% elif category == 'danger' %}
+                  <i class="fas fa-exclamation-triangle text-red-400 text-lg"></i>
+                {% else %}
+                  <i class="fas fa-info-circle text-yellow-400 text-lg"></i>
+                {% endif %}
+                <span class="text-white text-sm font-medium">{{ message }}</span>
+              </div>
+              <button type="button" class="text-gray-500 hover:text-white transition-colors" onclick="this.parentElement.parentElement.remove()">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="mb-8 flex items-center gap-4">
+        <a href="{{ url_for('inbox') }}" class="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-pink-500/20 hover:text-pink-400 transition-all shadow-lg">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h3 class="text-2xl font-black text-white tracking-tight">Send Direct Message</h3>
+    </div>
+
+    <div class="glass-card overflow-hidden shadow-2xl">
+        <div class="h-1.5 w-full bg-gradient-to-r from-pink-500 via-purple-600 to-blue-500"></div>
+        
+        <div class="p-8">
+            <form method="POST" class="space-y-6">
+                {{ form.hidden_tag() }}
+
+                <div>
+                    <label class="block text-xs font-bold text-pink-400 uppercase tracking-[0.2em] mb-3 ml-1">
+                        {{ form.recipient.label.text }}
+                    </label>
+                    <div class="relative group">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-pink-500 transition-colors">
+                            <i class="fas fa-at"></i>
+                        </span>
+                        {{ form.recipient(class="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 pl-11 pr-4 text-white focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition-all placeholder:text-gray-600", placeholder="Username ผู้รับ...") }}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-pink-400 uppercase tracking-[0.2em] mb-3 ml-1">
+                        {{ form.content.label.text }}
+                    </label>
+                    {{ form.content(class="w-full bg-black/40 border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition-all placeholder:text-gray-600", rows="6", placeholder="เขียนข้อความของพี่ที่นี่...") }}
+                </div>
+
+                <div class="pt-4 flex justify-end">
+                    <button type="submit" class="modern-btn !py-3.5 !px-12 flex items-center gap-3 group shadow-[0_0_20px_rgba(236,72,153,0.3)]">
+                        <span class="font-bold tracking-wide">ส่งข้อความ</span>
+                        <i class="fas fa-paper-plane transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-8 flex items-center gap-4 p-5 bg-white/[0.03] rounded-2xl border border-white/5">
+        <div class="h-10 w-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 shrink-0">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <p class="text-xs text-gray-400 leading-relaxed">
+            <span class="text-gray-200 font-bold">Security Tip:</span> ข้อความนี้จะถูกส่งโดยตรงถึงผู้รับเท่านั้น โปรดระวังการส่งข้อมูลส่วนตัวหรือรหัสผ่านผ่านระบบข้อความครับ
+        </p>
+    </div>
+</div>
+{% endblock %}

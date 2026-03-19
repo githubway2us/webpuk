@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Binance Realtime Prices — ทุกเหรียญ</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#60a5fa;
+      --green:#10b981; --red:#ef4444; --glass: rgba(255,255,255,0.03);
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#041125 0%, #071026 100%);color:#e6eef6}
+    .container{max-width:1200px;margin:24px auto;padding:18px;background:var(--card);border-radius:12px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+    h1{font-size:18px;margin:0}
+    .controls{display:flex;gap:8px;align-items:center}
+    input[type="search"]{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit}
+    select, button{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .status{font-size:13px;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    thead th{position:sticky;top:0;background:rgba(2,6,23,0.6);backdrop-filter: blur(4px);z-index:2;padding:8px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--muted)}
+    tbody tr{transition:background .15s}
+    tbody td{padding:9px;border-bottom:1px solid rgba(255,255,255,0.02)}
+    .symbol{font-weight:600}
+    .price{font-feature-settings:"tnum"; font-variant-numeric:tabular-nums}
+    .chg-up{color:var(--green)}
+    .chg-down{color:var(--red)}
+    .small{font-size:12px;color:var(--muted)}
+    .table-wrap{max-height:70vh;overflow:auto;border-radius:8px;padding:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00))}
+    .row-highlight{background:rgba(96,165,250,0.06)}
+  </style>
+</head>
+<body>
+  <div class="container" role="application">
+    <header>
+      <div>
+        <h1>Binance — ราคาจาก WebSocket (Realtime) · ทุกคู่</h1>
+        <div class="status" id="status">เชื่อมต่อ: กำลังเตรียม...</div>
+      </div>
+      <div class="controls">
+        <label class="small" for="filter">ค้นหา</label>
+        <input id="filter" type="search" placeholder="เช่น BTCUSDT, ETH, USDT" />
+        <label class="small" for="limit">แสดง</label>
+        <select id="limit">
+          <option value="all">ทั้งหมด</option>
+          <option value="100">100</option>
+          <option value="200">200</option>
+          <option value="500">500</option>
+        </select>
+        <button id="clear">ล้าง</button>
+      </div>
+    </header>
+
+    <div class="table-wrap" id="tableWrap" aria-live="polite">
+      <table id="tickers">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>ราคา (Last)</th>
+            <th>เปลี่ยน 24h</th>
+            <th>24h High</th>
+            <th>24h Low</th>
+            <th>Volume 24h</th>
+          </tr>
+        </thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    const WS_URL = "wss://stream.binance.com:9443/ws/!ticker@arr"; // spot all tickers
+    const statusEl = document.getElementById("status");
+    const body = document.getElementById("body");
+    const filterInput = document.getElementById("filter");
+    const limitSelect = document.getElementById("limit");
+    const clearBtn = document.getElementById("clear");
+
+    // store rows and data
+    const rows = new Map(); // symbol -> {tr, lastPriceEl, changeEl, ...}
+    const dataMap = new Map(); // symbol -> lastData
+
+    let socket;
+    let reconnectTimer = null;
+    let connectedAt = null;
+    let lastMsgAt = null;
+
+    // throttle DOM updates via requestAnimationFrame
+    let pendingUpdates = new Map(); // symbol -> data
+    let scheduled = false;
+    function scheduleRender(){
+      if(scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(()=> {
+        for(const [sym, d] of pendingUpdates.entries()){
+          applyUpdate(sym, d);
+        }
+        pendingUpdates.clear();
+        scheduled = false;
+      });
+    }
+
+    function createRow(sym, d){
+      const tr = document.createElement("tr");
+      const tdSym = document.createElement("td");
+      tdSym.className = "symbol";
+      tdSym.textContent = sym;
+
+      const tdPrice = document.createElement("td");
+      tdPrice.className = "price";
+      tdPrice.textContent = Number(d.c).toLocaleString(undefined, {maximumFractionDigits: 8});
+
+      const tdChange = document.createElement("td");
+      const changePct = Number(d.P);
+      tdChange.textContent = (changePct>=0?"+":"") + changePct.toFixed(2) + "%";
+      tdChange.className = changePct >= 0 ? "chg-up" : "chg-down";
+
+      const tdHigh = document.createElement("td");
+      tdHigh.textContent = Number(d.h).toLocaleString(undefined, {maximumFractionDigits: 8});
+
+      const tdLow = document.createElement("td");
+      tdLow.textContent = Number(d.l).toLocaleString(undefined, {maximumFractionDigits: 8});
+
+      const tdVol = document.createElement("td");
+      tdVol.textContent = Number(d.v).toLocaleString();
+
+      tr.appendChild(tdSym);
+      tr.appendChild(tdPrice);
+      tr.appendChild(tdChange);
+      tr.appendChild(tdHigh);
+      tr.appendChild(tdLow);
+      tr.appendChild(tdVol);
+
+      rows.set(sym, {
+        tr,
+        tdPrice,
+        tdChange,
+        tdHigh,
+        tdLow,
+        tdVol,
+        lastRenderPrice: d.c
+      });
+
+      return tr;
+    }
+
+    function applyUpdate(sym, d){
+      const r = rows.get(sym);
+      if(!r){
+        // create and append respecting filter + limit
+        const tr = createRow(sym, d);
+        // insert in alphabetical order to keep stable UI — simple approach:
+        insertRowSorted(tr, sym);
+        dataMap.set(sym, d);
+        return;
+      }
+
+      // highlight if price changed
+      const prev = r.lastRenderPrice;
+      const newPrice = d.c;
+      if(prev !== newPrice){
+        // tiny highlight
+        r.tr.classList.add("row-highlight");
+        clearTimeout(r._hlTimeout);
+        r._hlTimeout = setTimeout(()=> r.tr.classList.remove("row-highlight"), 300);
+      }
+
+      // update cells if values changed
+      if(r.tdPrice.textContent !== formatNumber(newPrice)){
+        r.tdPrice.textContent = formatNumber(newPrice);
+      }
+
+      const pct = Number(d.P);
+      const pctText = (pct>=0?"+":"") + pct.toFixed(2) + "%";
+      if(r.tdChange.textContent !== pctText){
+        r.tdChange.textContent = pctText;
+        r.tdChange.className = pct>=0? "chg-up":"chg-down";
+      }
+
+      if(r.tdHigh.textContent !== formatNumber(d.h)) r.tdHigh.textContent = formatNumber(d.h);
+      if(r.tdLow.textContent !== formatNumber(d.l)) r.tdLow.textContent = formatNumber(d.l);
+      if(r.tdVol.textContent !== Number(d.v).toLocaleString()) r.tdVol.textContent = Number(d.v).toLocaleString();
+
+      r.lastRenderPrice = newPrice;
+      dataMap.set(sym, d);
+    }
+
+    function insertRowSorted(tr, sym){
+      // determine limit & filter
+      const filter = filterInput.value.trim().toUpperCase();
+      const limit = limitSelect.value;
+      if(filter && !sym.includes(filter)) return; // don't add if doesn't match
+      if(limit !== "all"){
+        const n = Number(limit);
+        if(body.children.length >= n) {
+          // if limit reached, don't add new
+          return;
+        }
+      }
+
+      // insert alphabetically by symbol for predictability
+      const existing = Array.from(body.children);
+      let inserted = false;
+      for(const node of existing){
+        const s = node.firstChild.textContent;
+        if(sym < s){
+          body.insertBefore(tr, node);
+          inserted = true;
+          break;
+        }
+      }
+      if(!inserted) body.appendChild(tr);
+    }
+
+    function formatNumber(x){
+      return Number(x).toLocaleString(undefined, {maximumFractionDigits: 8});
+    }
+
+    function connect(){
+      if(socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+      statusEl.textContent = "เชื่อมต่อ: กำลังเชื่อมกับ Binance WebSocket...";
+      socket = new WebSocket(WS_URL);
+
+      socket.addEventListener("open", ()=>{
+        connectedAt = Date.now();
+        statusEl.textContent = `เชื่อมต่อแล้ว (open) — ${new Date().toLocaleTimeString()}`;
+        if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
+      });
+
+      socket.addEventListener("message", ev=>{
+        lastMsgAt = Date.now();
+        // payload is an array of tickers or single object depending on stream
+        let payload;
+        try{
+          payload = JSON.parse(ev.data);
+        }catch(e){
+          console.error("parse error", e);
+          return;
+        }
+        // payload can be array of objects or object with 'data' depending on stream envelope
+        let arr = Array.isArray(payload) ? payload : (Array.isArray(payload.data) ? payload.data : [payload]);
+        // schedule updates
+        for(const d of arr){
+          // ticker fields (example): s (symbol), c (lastPrice), P (priceChangePercent), h, l, v
+          const sym = d.s;
+          pendingUpdates.set(sym, d);
+        }
+        scheduleRender();
+        // update status quickly if needed
+      });
+
+      socket.addEventListener("close", ev=>{
+        statusEl.textContent = `การเชื่อมถูกปิด (code=${ev.code}) — กำลังพยายามเชื่อมใหม่ใน 2s...`;
+        scheduleReconnect();
+      });
+      socket.addEventListener("error", err=>{
+        console.error("ws error", err);
+        statusEl.textContent = "เกิดข้อผิดพลาดกับ WebSocket — ดูคอนโซล";
+        socket.close();
+      });
+    }
+
+    function scheduleReconnect(){
+      if(reconnectTimer) return;
+      reconnectTimer = setTimeout(()=> {
+        reconnectTimer = null;
+        connect();
+      }, 2000);
+    }
+
+    // filtering and limit handling
+    function refreshVisible(){
+      const filter = filterInput.value.trim().toUpperCase();
+      const limit = limitSelect.value;
+      // clear table then re-add from dataMap in sorted order
+      body.innerHTML = "";
+      const syms = Array.from(dataMap.keys()).sort();
+      let count = 0;
+      for(const sym of syms){
+        if(filter && !sym.includes(filter)) continue;
+        const d = dataMap.get(sym);
+        const tr = rows.get(sym)?.tr || createRow(sym,d);
+        body.appendChild(tr);
+        count++;
+        if(limit !== "all" && count >= Number(limit)) break;
+      }
+    }
+
+    filterInput.addEventListener("input", ()=> {
+      // small debounce
+      clearTimeout(filterInput._deb);
+      filterInput._deb = setTimeout(refreshVisible, 120);
+    });
+
+    limitSelect.addEventListener("change", refreshVisible);
+    clearBtn.addEventListener("click", ()=> { filterInput.value=""; limitSelect.value="all"; refreshVisible(); });
+
+    // periodically update status (connection age / last message)
+    setInterval(()=>{
+      let s = socket && socket.readyState === WebSocket.OPEN ? "เชื่อมต่อ" : (socket && socket.readyState === WebSocket.CONNECTING ? "กำลังเชื่อม..." : "ตัดการเชื่อมต่อ");
+      if(connectedAt) s += ` · เปิดตั้งแต่ ${new Date(connectedAt).toLocaleTimeString()}`;
+      if(lastMsgAt) s += ` · ข้อความล่าสุด ${Math.round((Date.now()-lastMsgAt)/1000)}s ที่แล้ว`;
+      statusEl.textContent = s;
+    }, 1500);
+
+    // initialize connection
+    connect();
+
+    // graceful close on page unload
+    window.addEventListener("beforeunload", ()=> {
+      if(socket) socket.close();
+    });
+
+    // keyboard: focus search with "/"
+    window.addEventListener("keydown", e=>{
+      if(e.key === "/"){ e.preventDefault(); filterInput.focus(); }
+    });
+
+  })();
+  </script>
+</body>
+</html>
